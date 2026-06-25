@@ -66,6 +66,8 @@ class _CupertinoTableViewState extends State<CupertinoTableView> {
   IndexPathGenerator? _indexPathGenerator;
   TableViewItemBuilder? _tableViewItemBuilder;
 
+  bool _isHandlingTap = false;
+
   @override
   void initState() {
     super.initState();
@@ -227,7 +229,13 @@ class _CupertinoTableViewState extends State<CupertinoTableView> {
     if (!canSelect || widget.delegate.didSelectRowAtIndexPath == null) {
       return null;
     }
-    return () => widget.delegate.didSelectRowAtIndexPath?.call(indexPath);
+    return () {
+      // Prevent multiple taps in quick succession
+      if (_isHandlingTap) return;
+      _isHandlingTap = true;
+      widget.delegate.didSelectRowAtIndexPath?.call(indexPath);
+      Future.delayed(const Duration(milliseconds: 300), () => _isHandlingTap = false);
+    };
   }
 
   Widget _buildDivider(int section) {
